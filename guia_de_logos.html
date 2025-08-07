@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva de Diseño de Logos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A multi-section single-page application. Section 1 ("Explorador") allows users to select a logo type and see its definition, examples, and a comparative radar chart, making abstract qualities tangible. Section 2 ("Laboratorio") uses an interactive, step-by-step diagram and a canvas-based simulator to teach the synthesis process practically. Section 3 ("Práctica") offers a simple quiz for reinforcement. This structure turns passive reading into active learning, which is ideal for beginners. -->
+    <!-- Visualization & Content Choices: 1. Logo Types: Interactive buttons update a text area and a Chart.js radar chart to compare attributes (Memorability, Versatility, etc.), providing a dynamic alternative to a static table. 2. Synthesis Process: An HTML/CSS-based interactive flowchart replaces a linear text description, allowing focused, step-by-step exploration. 3. Synthesis Demo: A canvas simulator with a slider visually demonstrates the transformation from complex to simple, offering a memorable "show, don't tell" experience. All choices prioritize interaction and clarity for an educational context. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFDFB;
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 380px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link:hover {
+            color: #A0522D;
+        }
+        .nav-link.active {
+            color: #A0522D;
+            border-bottom: 2px solid #A0522D;
+        }
+        .content-card {
+            background-color: #FFFFFF;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .btn-primary {
+            background-color: #8B4513;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #A0522D;
+        }
+        .btn-secondary {
+            background-color: #F5F5DC;
+            color: #8B4513;
+            border: 1px solid #D2B48C;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .btn-secondary:hover {
+            background-color: #D2B48C;
+            color: white;
+        }
+        .btn-filter.active {
+            background-color: #8B4513;
+            color: white;
+            border-color: #8B4513;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <h1 class="text-xl font-bold text-[#333]">Guía de Diseño de Logos</h1>
+                <div class="hidden sm:flex items-center space-x-8">
+                    <a href="#explorador" class="nav-link text-gray-600 font-medium pb-1">Explorador de Logos</a>
+                    <a href="#sintesis" class="nav-link text-gray-600 font-medium pb-1">Laboratorio de Síntesis</a>
+                    <a href="#practica" class="nav-link text-gray-600 font-medium pb-1">Pon a Prueba tu Ojo</a>
+                </div>
+                <div class="sm:hidden">
+                    <select id="mobile-nav" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                        <option value="#explorador">Explorador</option>
+                        <option value="#sintesis">Laboratorio</option>
+                        <option value="#practica">Práctica</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <section id="explorador" class="mb-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Explorador de Tipos de Logos</h2>
+                <p class="mt-4 text-lg leading-8 text-gray-600 max-w-2xl mx-auto">Cada logo cuenta una historia de una manera diferente. Algunos usan solo texto, otros solo imágenes, y algunos los combinan. Haz clic en cada tipo para descubrir sus características, fortalezas y ver ejemplos de marcas famosas.</p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-2 mb-8" id="logo-type-filters"></div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <div id="logo-info-container" class="content-card p-6">
+                    <h3 id="logo-type-title" class="text-2xl font-bold text-gray-800 mb-3"></h3>
+                    <p id="logo-type-description" class="text-gray-600 mb-4"></p>
+                    <h4 class="font-semibold text-gray-700 mb-2">Ejemplos:</h4>
+                    <div id="logo-type-examples" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+                </div>
+                <div class="content-card p-6">
+                     <h3 class="text-2xl font-bold text-gray-800 mb-3 text-center">Análisis Comparativo</h3>
+                    <div class="chart-container">
+                        <canvas id="logoChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-16 border-gray-200">
+
+        <section id="sintesis" class="mb-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Laboratorio de Síntesis Morfológica</h2>
+                <p class="mt-4 text-lg leading-8 text-gray-600 max-w-2xl mx-auto">La síntesis es el arte de simplificar. Es tomar una idea compleja y destilarla a su esencia visual más pura. Aquí puedes explorar el proceso paso a paso y experimentar con la simplificación de una forma.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 items-start">
+                <div class="content-card p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">El Proceso de Síntesis (Paso a Paso)</h3>
+                    <div id="synthesis-steps-container" class="space-y-3"></div>
+                </div>
+
+                <div class="content-card p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Simulador de Síntesis</h3>
+                    <p class="text-gray-600 mb-4">Mueve el deslizador para ver cómo una imagen detallada se transforma en un símbolo simple y reconocible.</p>
+                    <canvas id="synthesis-canvas" class="w-full h-64 bg-gray-100 rounded-md mb-4"></canvas>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm font-medium text-gray-500">Realista</span>
+                        <input id="synthesis-slider" type="range" min="0" max="100" value="0" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        <span class="text-sm font-medium text-gray-500">Sintetizado</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-16 border-gray-200">
+
+        <section id="practica" class="mb-12">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Pon a Prueba tu Ojo de Diseñador</h2>
+                <p class="mt-4 text-lg leading-8 text-gray-600 max-w-2xl mx-auto">¿Crees que ya dominas los conceptos? Intenta identificar el tipo de logo correcto en este pequeño desafío.</p>
+            </div>
+            <div id="quiz-container" class="content-card max-w-2xl mx-auto p-8">
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-gray-100 border-t border-gray-200">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-gray-500">
+            <p>&copy; 2025 Guía Interactiva de Diseño. Creado como herramienta educativa.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const data = {
+                logoTypes: {
+                    logotipo: {
+                        title: 'Logotipo (Wordmark)',
+                        description: 'Se compone exclusivamente de texto. La tipografía es la protagonista y el nombre de la marca es el propio logo. Es directo y fácil de recordar el nombre.',
+                        examples: ['Google', 'Coca-Cola', 'Disney'],
+                        scores: [3, 4, 1, 5] 
+                    },
+                    isotipo: {
+                        title: 'Isotipo (Símbolo)',
+                        description: 'Es un símbolo o ícono que representa la marca sin necesidad de texto. Es altamente memorable y universal, rompiendo barreras de idioma.',
+                        examples: ['Apple', 'Nike', 'Twitter'],
+                        scores: [5, 5, 3, 2]
+                    },
+                    imagotipo: {
+                        title: 'Imagotipo',
+                        description: 'Combina un símbolo (isotipo) y texto (logotipo) que pueden funcionar juntos o por separado. Ofrece gran versatilidad.',
+                        examples: ['Spotify', 'Adidas', 'LG'],
+                        scores: [4, 5, 4, 4]
+                    },
+                    isologo: {
+                        title: 'Isologo',
+                        description: 'El texto y el símbolo están fusionados en un solo elemento y no pueden separarse. Crean una identidad unificada y compacta.',
+                        examples: ['Burger King', 'Starbucks', 'Pepsi'],
+                        scores: [4, 3, 5, 3]
+                    },
+                    emblema: {
+                        title: 'Emblema',
+                        description: 'El texto se encuentra dentro de un símbolo o forma, como un escudo o sello. Transmite tradición, solidez y pertenencia.',
+                        examples: ['Harley-Davidson', 'Warner Bros.', 'Ford'],
+                        scores: [4, 2, 5, 3]
+                    }
+                },
+                synthesisSteps: [
+                    { title: '1. Análisis Profundo', content: 'Observa el objeto o concepto. ¿Cuáles son sus características más esenciales y reconocibles? El objetivo es entender su forma y función.' },
+                    { title: '2. Identificación Geométrica', content: 'Busca las formas geométricas básicas (círculos, cuadrados, líneas) que componen la estructura del objeto. Esto simplifica su construcción.' },
+                    { title: '3. Eliminación de Detalles', content: 'Descarta todo lo superfluo. Quita texturas, sombras y líneas secundarias. Quédate solo con lo imprescindible para que siga siendo reconocible.' },
+                    { title: '4. Experimentación de Métodos', content: 'Prueba representar la forma solo con su contorno (línea) o como una silueta sólida (plano). Cada método transmite una sensación diferente.' },
+                    { title: '5. Geometrización y Proporción', content: 'Ajusta el diseño a una cuadrícula. Usa reglas y compás (o sus equivalentes digitales) para que las líneas sean limpias, las curvas perfectas y las proporciones armónicas.' },
+                    { title: '6. Verificación Final', content: 'Asegúrate de que el resultado final sea simple, memorable, versátil y, lo más importante, que todavía se reconozca la idea original.' }
+                ],
+                quiz: [
+                    { question: 'El "swoosh" de Nike, usado sin el nombre de la marca, es un ejemplo de:', image: 'Nike', options: ['Logotipo', 'Isotipo', 'Isologo'], answer: 'Isotipo' },
+                    { question: 'El logo de Google, que es básicamente su nombre con una tipografía específica, es un:', image: 'Google', options: ['Isotipo', 'Imagotipo', 'Logotipo'], answer: 'Logotipo' },
+                    { question: 'El logo de Burger King, donde el texto está integrado dentro de la forma de una hamburguesa y no se puede separar, es un:', image: 'Burger King', options: ['Isologo', 'Imagotipo', 'Emblema'], answer: 'Isologo' }
+                ]
+            };
+
+            let currentQuizQuestion = 0;
+            
+            const logoTypeFiltersContainer = document.getElementById('logo-type-filters');
+            const logoTitle = document.getElementById('logo-type-title');
+            const logoDescription = document.getElementById('logo-type-description');
+            const logoExamples = document.getElementById('logo-type-examples');
+            const synthesisStepsContainer = document.getElementById('synthesis-steps-container');
+
+            function updateLogoExplorer(type) {
+                const logoData = data.logoTypes[type];
+                logoTitle.textContent = logoData.title;
+                logoDescription.textContent = logoData.description;
+                
+                logoExamples.innerHTML = '';
+                logoData.examples.forEach(example => {
+                    const div = document.createElement('div');
+                    div.className = 'bg-gray-100 p-4 rounded-md text-center font-semibold text-gray-700';
+                    div.textContent = example;
+                    logoExamples.appendChild(div);
+                });
+
+                document.querySelectorAll('.btn-filter').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.type === type);
+                });
+
+                updateChart(type);
+            }
+            
+            Object.keys(data.logoTypes).forEach(type => {
+                const button = document.createElement('button');
+                button.className = 'btn-filter btn-secondary py-2 px-4 rounded-full text-sm font-semibold';
+                button.textContent = data.logoTypes[type].title.split(' ')[0];
+                button.dataset.type = type;
+                button.addEventListener('click', () => updateLogoExplorer(type));
+                logoTypeFiltersContainer.appendChild(button);
+            });
+
+            const chartCtx = document.getElementById('logoChart').getContext('2d');
+            const logoChart = new Chart(chartCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Memorabilidad', 'Versatilidad', 'Complejidad', 'Claridad del Mensaje'],
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                            pointLabels: { font: { size: 12 } },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            ticks: {
+                                stepSize: 1,
+                                backdropColor: 'rgba(255, 255, 255, 0.75)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            function updateChart(selectedType) {
+                logoChart.data.datasets = [{
+                    label: data.logoTypes[selectedType].title,
+                    data: data.logoTypes[selectedType].scores,
+                    backgroundColor: 'rgba(139, 69, 19, 0.2)',
+                    borderColor: 'rgba(139, 69, 19, 1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: 'rgba(139, 69, 19, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(139, 69, 19, 1)'
+                }];
+                logoChart.update();
+            }
+
+            data.synthesisSteps.forEach(step => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <h4 class="font-semibold text-gray-700">${step.title}</h4>
+                    <p class="text-gray-600 text-sm">${step.content}</p>
+                `;
+                synthesisStepsContainer.appendChild(div);
+            });
+
+            const synthesisCanvas = document.getElementById('synthesis-canvas');
+            const synthesisSlider = document.getElementById('synthesis-slider');
+            const ctx = synthesisCanvas.getContext('2d');
+            
+            function drawSynthesisImage(level) {
+                const w = synthesisCanvas.width;
+                const h = synthesisCanvas.height;
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = '#8B4513';
+                ctx.strokeStyle = '#8B4513';
+                ctx.lineWidth = 8 - (level * 0.04);
+
+                if (level < 33) { // Detallado
+                    ctx.beginPath();
+                    ctx.arc(w / 2, h / 2, 60, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(w / 2, h / 2 - 20, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(w / 2 - 20, h / 2 + 15, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(w / 2 + 20, h / 2 + 15, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(w/2 - 20, h/2 + 40);
+                    ctx.quadraticCurveTo(w/2, h/2 + 60, w/2 + 20, h/2 + 40);
+                    ctx.stroke();
+                } else if (level < 66) { // Semi-sintetizado
+                    ctx.beginPath();
+                    ctx.arc(w / 2, h / 2, 60, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(w / 2, h / 2 - 15, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(w/2 - 25, h/2 + 35);
+                    ctx.lineTo(w/2 + 25, h/2 + 35);
+                    ctx.stroke();
+                } else { // Sintetizado
+                    ctx.beginPath();
+                    ctx.arc(w / 2, h / 2, 60, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(w / 2, h / 2, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            synthesisSlider.addEventListener('input', (e) => drawSynthesisImage(e.target.value));
+            
+            const quizContainer = document.getElementById('quiz-container');
+            function renderQuiz() {
+                quizContainer.innerHTML = '';
+                if (currentQuizQuestion >= data.quiz.length) {
+                    quizContainer.innerHTML = `
+                        <h3 class="text-xl font-bold text-center text-gray-800">¡Desafío completado!</h3>
+                        <p class="text-center text-gray-600 mt-2">Has repasado los conceptos básicos. ¡Sigue practicando y observando el mundo del diseño a tu alrededor!</p>
+                        <div class="text-center mt-6">
+                            <button id="restart-quiz" class="btn-primary py-2 px-6 rounded-md">Volver a empezar</button>
+                        </div>
+                    `;
+                    document.getElementById('restart-quiz').addEventListener('click', () => {
+                        currentQuizQuestion = 0;
+                        renderQuiz();
+                    });
+                    return;
+                }
+
+                const q = data.quiz[currentQuizQuestion];
+                const questionDiv = document.createElement('div');
+                questionDiv.innerHTML = `
+                    <p class="text-center text-lg font-semibold text-gray-700 mb-4">${q.question}</p>
+                    <div class="flex justify-center mb-6">
+                         <div class="bg-gray-100 p-4 rounded-md text-center font-bold text-2xl text-gray-700 w-48 h-24 flex items-center justify-center">${q.image}</div>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+                    <div id="quiz-feedback" class="mt-6 text-center font-semibold"></div>
+                `;
+                quizContainer.appendChild(questionDiv);
+
+                const optionsContainer = document.getElementById('quiz-options');
+                q.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'btn-secondary py-3 px-4 rounded-md';
+                    button.textContent = option;
+                    button.addEventListener('click', () => checkAnswer(option, q.answer));
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function checkAnswer(selected, correct) {
+                const feedbackEl = document.getElementById('quiz-feedback');
+                const options = document.querySelectorAll('#quiz-options button');
+                options.forEach(btn => btn.disabled = true);
+
+                if (selected === correct) {
+                    feedbackEl.textContent = '¡Correcto!';
+                    feedbackEl.className = 'mt-6 text-center font-semibold text-green-600';
+                } else {
+                    feedbackEl.textContent = `Incorrecto. La respuesta es ${correct}.`;
+                    feedbackEl.className = 'mt-6 text-center font-semibold text-red-600';
+                }
+
+                setTimeout(() => {
+                    currentQuizQuestion++;
+                    renderQuiz();
+                }, 1500);
+            }
+
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.addEventListener('change', (e) => {
+                window.location.hash = e.target.value;
+            });
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 80) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            updateLogoExplorer('logotipo');
+            drawSynthesisImage(0);
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>
